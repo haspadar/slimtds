@@ -19,6 +19,8 @@ return static function (): App {
     // Added last, so it runs first: the connection is checked before routing.
     $app->add(\App\Shared\Db\RecoverConnectionMiddleware::class);
 
+    $app->add(\App\Postback\RequestLogMiddleware::class);
+
     (require __DIR__ . '/routes.php')($app);
 
     return $app;
