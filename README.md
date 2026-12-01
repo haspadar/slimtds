@@ -74,7 +74,7 @@ The admin flow builder supports creating and editing both filters.
 
 - **Incoming `/postback`** — receives affiliate network callbacks; UPSERTs to `core.conversions` (idempotent on `subid+status`)
 - **Unattributed events** — valid-token postbacks with missing, invalid or expired click IDs are retained as conversions with an attribution warning and acknowledged with HTTP 202. A separate configurable Telegram alert links to the raw request. Stable transaction IDs (or player IDs for registration/FTD) deduplicate retries; identity-free deliveries remain separate and are labelled as potentially repeated. Unknown tokens and token/click mismatches stay rejected.
-- **Incoming delivery journal** — `/admin/conversions/postbacks` beside Conversions logs every new `/postback` request, including errors and retries, with request/response headers and bodies, sender/peer IPs, HTTP status and conversion links. Tokens/cookies are hidden on screen until explicitly revealed. No historical backfill. Daily retention removes logs after 30 days; request/response bodies retain at most 1 MiB/64 KiB, with full request size and SHA-256. Binary bodies are shown as Base64.
+- **Incoming delivery journal — off in this fork.** Upstream records every `/postback` request verbatim, offer and campaign tokens included, so `RequestLogMiddleware` is not registered here and `/admin/conversions/postbacks` stays empty. The query stored with a conversion keeps secret parameters as `[hidden]`.
 - **Outgoing S2S** — `core.postback_deliveries` outbox; worker with exponential-backoff retry (`postback:deliver` cron)
 - **Per-offer postback URLs** with `{click_id}`, `{payout}`, `{status}` macro substitution
 

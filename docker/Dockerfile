@@ -56,7 +56,8 @@ RUN echo "memory_limit=256M" > /usr/local/etc/php/conf.d/zz-app.ini \
  && echo "opcache.enable_cli=1" >> /usr/local/etc/php/conf.d/zz-app.ini \
  && echo "opcache.jit=tracing" >> /usr/local/etc/php/conf.d/zz-app.ini \
  && echo "opcache.jit_buffer_size=64M" >> /usr/local/etc/php/conf.d/zz-app.ini \
- && echo "apc.enable_cli=1" >> /usr/local/etc/php/conf.d/zz-app.ini
+ && echo "apc.enable_cli=1" >> /usr/local/etc/php/conf.d/zz-app.ini \
+ && echo "zend.exception_ignore_args=On" >> /usr/local/etc/php/conf.d/zz-app.ini
 
 # Build identity. One ARG per instruction — unlike ENV, ARG declares a single
 # build argument and the multi-name form fails the build.

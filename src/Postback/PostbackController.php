@@ -52,6 +52,8 @@ final class PostbackController
         if ($rawQuery === '' && $body !== []) {
             $rawQuery = http_build_query($body);
         }
+        // Stored with the conversion: the token authenticates the partner and must not persist.
+        $rawQuery = \App\Shared\Postback\Display::query($rawQuery);
 
         $subid     = isset($params['subid']) ? trim((string)$params['subid']) : '';
         $token      = isset($params['token']) ? trim((string)$params['token']) : '';

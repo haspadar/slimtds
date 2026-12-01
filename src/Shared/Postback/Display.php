@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Postback;
 
-/** Mask at display time only: the journal retains the original request. */
+/** Masks secret parameters on screen and in the postback query stored with a conversion. */
 final class Display
 {
     private static function sensitive(string $key): bool
