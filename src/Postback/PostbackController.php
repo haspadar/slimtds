@@ -392,7 +392,8 @@ final class PostbackController
         if ($row !== null && $this->tg->isConfigured() && $this->settings->getBool('notif_conv_unattributed_enabled', true)) {
             $offer = $offerId !== null ? $this->offers->findById($offerId) : null;
             $campaign = $campaignId !== null ? $this->campaigns->findById($campaignId) : null;
-            $link = rtrim((string)($_ENV['APP_URL'] ?? 'https://slimtds.local'), '/') . '/admin/conversions/postbacks' . ($log?->requestLogId !== null ? '/' . $log->requestLogId : '?conversion_id=' . rawurlencode($id));
+            // No request journal in this fork: the conversion list is where the event is visible.
+            $link = rtrim((string)($_ENV['APP_URL'] ?? 'https://slimtds.local'), '/') . '/admin/conversions';
             $this->tg->send($this->notifications->render(NotificationRegistry::CONV_UNATTRIBUTED, $this->settings->get('notif_conv_unattributed_template', ''), ['offer_name' => $offer->name ?? $campaign->name ?? 'unknown', 'event' => $event, 'status' => $status, 'payout' => $payout, 'reason' => $reason, 'request_id' => $requestId ?: 'unknown', 'player_id' => $playerId ?: 'unknown', 'log_url' => $link]));
         }
         return $this->json($response, ['ok' => true, 'attributed' => false, 'duplicate' => $row === null, 'warning' => $reason], 202);

@@ -31,8 +31,6 @@ $count = (int)$total;
 require __DIR__ . '/../../_partials/page-header.php';
 ?>
 
-<?php require __DIR__ . '/_tabs.php'; ?>
-
 <!-- Status breakdown — clickable cards -->
 <div class="kpi-grid-4" style="margin-bottom:18px">
     <?php foreach (['approved', 'pending', 'hold', 'rejected'] as $st): ?>
@@ -105,9 +103,7 @@ require __DIR__ . '/../../_partials/page-header.php';
                         <th style="text-align:right"><?= e(t('conversions.col.payout')) ?></th>
                         <th><?= e(t('conversions.col.status')) ?></th>
                         <th><?= e(t('conversions.col.source_ip')) ?></th>
-                        <th><?= e(t('conversions.col.external')) ?></th>
-                        <th><?= e(t('postback_logs.title')) ?></th>
-                    </tr>
+                        <th><?= e(t('conversions.col.external')) ?></th>                    </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($items as $r): ?>
@@ -134,9 +130,7 @@ require __DIR__ . '/../../_partials/page-header.php';
                                 <span class="badge <?= match ($st) { 'approved' => 'badge-success', 'pending' => 'badge-warn', 'hold' => 'badge-info', 'rejected' => 'badge-danger', default => 'badge-neutral' } ?>"><?= e($st) ?></span>
                             </td>
                             <td class="meta-mono" style="white-space:nowrap"<?php if (!empty($r['raw_query'])): ?> title="<?= e(\App\Shared\Postback\Display::query((string)$r['raw_query'])) ?>"<?php endif; ?>><?= e((string)($r['source_ip'] ?? '')) ?: '—' ?></td>
-                            <td class="meta-mono"><?= e((string)($r['external_id'] ?? '')) ?></td>
-                            <td><a href="<?= e(url('/admin/conversions/postbacks?conversion_id=' . $r['id'])) ?>"><?= e(t('postback_logs.open')) ?></a></td>
-                        </tr>
+                            <td class="meta-mono"><?= e((string)($r['external_id'] ?? '')) ?></td>                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
