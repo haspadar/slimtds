@@ -7,6 +7,7 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const assert = require('node:assert/strict')
 const bundle = fs.readFileSync(path.resolve(__dirname, '../public/p.js'), 'utf8')
+const plugins = fs.readFileSync(path.resolve(__dirname, '../public/plugins.js'), 'utf8')
 const types = ['text', 'password', 'email', 'tel', 'url', 'search', 'number', 'range', 'color', 'date', 'datetime-local', 'month', 'week', 'time', 'hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image']
 const results = []
 
@@ -39,6 +40,9 @@ const results = []
             body: mode === 'positive-control' ? fs.readFileSync(process.env.PIXEL_CONTROL_BUNDLE, 'utf8') : bundle,
           })
           if (u.pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head><title>Fixture</title></head><body><button id="card">VisibleCardCedar</button><div id="live"></div><div id="editor"><span>Public</span></div><div id="late-block"><span>Public</span></div><div id="moving"><span>Public</span></div><div style="height:3000px"></div></body></html>' })
+          // The pixel loads the plugin loader; with every plugin off it stops at the config.
+          if (u.pathname === '/plugins.js') return route.fulfill({ contentType: 'application/javascript', body: plugins })
+          if (u.pathname === '/plugins/config') return route.fulfill({ contentType: 'application/json', body: '{"plugins":{}}' })
           unexpected.push(req.url())
           return route.abort()
         })

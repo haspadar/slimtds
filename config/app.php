@@ -19,6 +19,9 @@ return static function (): App {
     // Added last, so it runs first: the connection is checked before routing.
     $app->add(\App\Shared\Db\RecoverConnectionMiddleware::class);
 
+    // The upstream incoming postback journal (RequestLogMiddleware) is deliberately not
+    // registered: it stores every request verbatim, offer and campaign tokens included.
+
     (require __DIR__ . '/routes.php')($app);
 
     return $app;

@@ -73,6 +73,8 @@ The admin flow builder supports creating and editing both filters.
 ### Postback
 
 - **Incoming `/postback`** — receives affiliate network callbacks; UPSERTs to `core.conversions` (idempotent on `subid+status`)
+- **Unattributed events** — valid-token postbacks with missing, invalid or expired click IDs are retained as conversions with an attribution warning and acknowledged with HTTP 202. A separate configurable Telegram alert links to the raw request. Stable transaction IDs (or player IDs for registration/FTD) deduplicate retries; identity-free deliveries remain separate and are labelled as potentially repeated. Unknown tokens and token/click mismatches stay rejected.
+- **Incoming delivery journal — off in this fork.** Upstream records every `/postback` request verbatim, offer and campaign tokens included, so `RequestLogMiddleware` is not registered here and the admin does not link to `/admin/conversions/postbacks`. The query stored with a conversion keeps secret parameters as `[hidden]`.
 - **Outgoing S2S** — `core.postback_deliveries` outbox; worker with exponential-backoff retry (`postback:deliver` cron)
 - **Per-offer postback URLs** with `{click_id}`, `{payout}`, `{status}` macro substitution
 
@@ -445,3 +447,41 @@ web component with an open shadow root into a blocked form can still expose late
 shadow-child text/attribute changes in rrweb 2.1.7. This configuration does not
 claim to protect that transition: establish blocking before first serialization
 and review shadow DOM/editor integrations separately before enabling recording.
+The fixture passes on the bundled rrweb 2.2.2; the shadow root case was not
+re-examined on that version.
+
+## Popups and Offer Studio
+
+The conversion plugin shows a popup on sites that already carry the pixel. It is
+off by default and needs two switches: **Settings → Plugins** (global, with a
+1–300 second delay, default 8) and the popup checkbox on each campaign. Sites
+declare their campaign through the pixel URL (`/p.js?c=<slug>`); a page that
+declares conflicting campaigns shows no popup.
+
+Buttons use an element marked `data-site-cta`, `data-offer-link` or
+`data-slim-destination` when the page has one, including its handlers and
+target. Otherwise they open the campaign declared by the pixel, keeping the
+page's GET parameters.
+
+Three built-in designs are used until **Offer Studio** (`/admin/offer-studio`)
+saves and enables its own selection of layouts, offer texts and images. The
+bundled texts and amounts are samples: replace them with offers you are entitled
+to show before using them on live traffic.
+
+“Wait for visitor activity” is on by default: besides the delay, showing a popup
+takes two different trusted interactions at least 500 ms apart. Known bots and
+webdriver are always excluded. Content is prepared invisibly, and a failed
+preparation is discarded within 8 seconds without blocking the site. The
+renderer covers 77 languages and variants, RTL included, and picks the currency
+by GeoIP with USD as the fallback. Amounts are never converted by exchange rate.
+
+Sites with the pixel need no HTML changes. Without it:
+
+```html
+<script defer src="https://YOUR-TDS-DOMAIN/plugins.js" data-slim-plugins data-slim-campaign="SLUG"></script>
+```
+
+With `data-slim-campaign` the page must mark its own CTA as described above.
+CSP must allow the TDS origin in `script-src`, `frame-src` and `connect-src`,
+plus inline styles. Local previews: `npm run preview:offers` and
+`npm run preview:plugins`.

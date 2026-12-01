@@ -91,3 +91,29 @@ test('full flow: login → campaign → offer → flow → click → postback �
     $page->navigate(browserUrl('/admin/conversions'));
     $page->assertSee('10.00');
 });
+
+
+test('the postback journal requires authentication and stays empty after deliveries', function (): void {
+    $page = visit(browserUrl('/admin/conversions/postbacks'));
+    $page->assertPathIs('/admin/login');
+    $page->fill('login', 'admin')->fill('password', 'e2e-pass')->press('button[type=submit]');
+    $pdo = browserPdo();
+    expect((int)$pdo->query('SELECT count(*) FROM core.postback_requests')->fetchColumn())->toBe(0);
+    $page->navigate(browserUrl('/admin/conversions/postbacks'));
+    $page->assertPathIs('/admin/conversions/postbacks');
+});
+
+test('invalid partner click IDs produce visible unattributed conversions', function (): void {
+    $pdo = browserPdo();
+    $token = (string)$pdo->query("SELECT postback_token FROM core.offers WHERE name = 'E2E Offer' LIMIT 1")->fetchColumn();
+    expect($token)->not->toBe('');
+    $context = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0]]);
+    $result = file_get_contents(browserUrl('/postback?' . http_build_query(['token' => $token, 'subid' => '$', 'event' => 'registration'])), false, $context);
+    expect(json_decode((string)$result, true)['attributed'])->toBeFalse();
+    $page = visit(browserUrl('/admin/login'));
+    $page->fill('login', 'admin')->fill('password', 'e2e-pass')->press('button[type=submit]');
+    $page->navigate(browserUrl('/admin/conversions'));
+    $page->assertSee('invalid click ID');
+    $page->navigate(browserUrl('/admin/settings'));
+    $page->assertPathIs('/admin/settings');
+});
