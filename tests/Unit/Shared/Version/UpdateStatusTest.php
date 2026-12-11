@@ -174,3 +174,11 @@ test('an invalid configured slug disables checking rather than falling back', fu
     $s = new UpdateStatus($release(), reader(state()), true, 'not-a-slug');
     expect($s->resolve(NOW)->state)->toBe('unknown');
 });
+
+// Release CI stamps fork revisions as build metadata instead of prereleases.
+test('fork build metadata preserves upstream update detection', function (string $latest, string $expected) use ($release): void {
+    expect(status($release('v0.10.0+haspadar.1'), state(['latestVersion' => $latest]))->resolve(NOW)->state)->toBe($expected);
+})->with([
+    ['v0.10.0', 'release_current'],
+    ['v0.11.0', 'behind'],
+]);

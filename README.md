@@ -80,7 +80,7 @@ The admin flow builder supports creating and editing both filters.
 
 ### MCP server
 
-- **`POST /mcp`** — read-only [Model Context Protocol](https://modelcontextprotocol.io) server so an AI client (Claude Code, Codex, Cursor, ...) can query an instance's traffic reports: campaigns, clicks, conversions, pixel events. Nine fixed report tools, no raw SQL, no writes — every call runs in a read-only, 15s-capped transaction.
+- **`POST /mcp`** — [Model Context Protocol](https://modelcontextprotocol.io) server so an AI client (Claude Code, Codex, Cursor, ...) can query an instance's traffic reports: campaigns, offers, clicks, conversions, pixel events. Ten fixed read tools, no raw SQL; every read runs in a read-only, 15s-capped transaction. Separate write keys, each with an explicit tool allowlist, add `create_campaign`, `create_offer`, `update_offer` and `update_flow_offers`, with every change logged. See `docs/MCP.md`.
 - One API key per instance, generated from **Settings → MCP**; IPs are masked to `/24`/`/48` by default before they reach an LLM provider.
 - Connect with `claude mcp add --transport http slimtds https://tds.example.com/mcp --header "Authorization: Bearer stds_YOUR_KEY"`. Full setup for every client, the tool reference and the security model: [docs/MCP.md](docs/MCP.md).
 
@@ -485,3 +485,7 @@ With `data-slim-campaign` the page must mark its own CTA as described above.
 CSP must allow the TDS origin in `script-src`, `frame-src` and `connect-src`,
 plus inline styles. Local previews: `npm run preview:offers` and
 `npm run preview:plugins`.
+
+Fork release images retain their Docker tag (for example `v0.10.0-haspadar.1`)
+and stamp `APP_VERSION=v0.10.0+haspadar.1`. The fork revision is SemVer build
+metadata, so a matching upstream release does not produce a false update notice.

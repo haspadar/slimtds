@@ -20,6 +20,8 @@ jobs:
       - run: |
           TAG="${GITHUB_REF#refs/tags/}"
           SHA="$(git rev-parse --short HEAD)"
+          # Fork revisions are build metadata, not upstream prereleases.
+          VERSION="$(printf '%s' "$TAG" | sed -E 's/^(v[0-9]+\.[0-9]+\.[0-9]+)-haspadar\.([0-9]+)$/\1+haspadar.\2/')"
           # A release image with no identity is a defect, not something to
           # paper over at runtime: the whole feature rests on this being true.
           if [ -z "$TAG" ] || [ -z "$SHA" ]; then
@@ -27,7 +29,7 @@ jobs:
             exit 1
           fi
           docker buildx build -f docker/Dockerfile --target runtime \
-            --build-arg APP_VERSION="${TAG}" \
+            --build-arg APP_VERSION="${VERSION}" \
             --build-arg APP_COMMIT="${SHA}" \
             --build-arg APP_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --build-arg APP_BUILD_KIND=release \
