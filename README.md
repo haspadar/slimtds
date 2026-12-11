@@ -485,3 +485,7 @@ With `data-slim-campaign` the page must mark its own CTA as described above.
 CSP must allow the TDS origin in `script-src`, `frame-src` and `connect-src`,
 plus inline styles. Local previews: `npm run preview:offers` and
 `npm run preview:plugins`.
+
+Fork release images retain their Docker tag (for example `v0.10.0-haspadar.1`)
+and stamp `APP_VERSION=v0.10.0+haspadar.1`. The fork revision is SemVer build
+metadata, so a matching upstream release does not produce a false update notice.
